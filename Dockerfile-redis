@@ -1,0 +1,21 @@
+From ubuntu:22.04
+ENV REDIS_VERSION 7.0.8
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    ca-certificates wget dpkg-dev gcc g++ libc6-dev \
+    libssl-dev make git cmake python3 python3-pip \
+    python3-venv python3-dev unzip rsync clang \
+    automake autoconf libtool
+
+RUN wget -O redis-${REDIS_VERSION}.tar.gz  https://github.com/redis/redis/archive/refs/tags/${REDIS_VERSION}.tar.gz && \
+    tar xvf redis-${REDIS_VERSION}.tar.gz && \
+    rm redis-${REDIS_VERSION}.tar.gz && \
+    cd redis-${REDIS_VERSION} && \
+    export BUILD_TLS=yes BUILD_WITH_MODULES=yes INSTALL_RUST_TOOLCHAIN=yes DISABLE_WERRORS=yes && \
+    make -j "$(nproc)" all
+
+EXPOSE 6379
+EXPOSE 31796
+EXPOSE 31400
+CMD ["/redis-7.0.8/src/redis-server", "/redis-7.0.8/redis.conf"]
