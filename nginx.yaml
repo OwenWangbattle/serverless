@@ -1,0 +1,146 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+  namespace: istio-baseline-nginx
+spec:
+  selector:
+    app: nginx
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  namespace: istio-baseline-nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx-test
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 80
+
+---
+apiVersion: networking.istio.io/v1beta1
+kind: Sidecar
+metadata:
+  name: nginx-sidecar
+  namespace: istio-baseline-nginx
+spec:
+  workloadSelector:
+    labels:
+      app: nginx
+  ingress:
+  - port:
+      number: 80
+      name: http-nginx
+      protocol: HTTP
+    defaultEndpoint: 127.0.0.1:80
+  egress:
+  - hosts:
+    - "./*"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service1
+  namespace: istio-baseline-nginx
+spec:
+  selector:
+    app: nginx1
+  ports:
+    - name: http1
+      protocol: TCP
+      port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment1
+  namespace: istio-baseline-nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx1
+  template:
+    metadata:
+      labels:
+        app: nginx1
+    spec:
+      containers:
+      - name: nginx1
+        image: nginx-test
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 80
+
+---
+apiVersion: networking.istio.io/v1beta1
+kind: Sidecar
+metadata:
+  name: nginx-sidecar1
+  namespace: istio-baseline-nginx
+spec:
+  workloadSelector:
+    labels:
+      app: nginx1
+  ingress:
+  - port:
+      number: 80
+      name: http-nginx1
+      protocol: HTTP
+    defaultEndpoint: 127.0.0.1:80
+  egress:
+  - hosts:
+    - "./*"
+
+# ---
+# apiVersion: networking.istio.io/v1alpha3
+# kind: Gateway
+# metadata:
+#   name: nginx-gateway
+#   namespace: istio-baseline-nginx
+# spec:
+#   selector:
+#     istio: ingressgateway
+#   servers:
+#   - port:
+#       number: 80
+#       name: http
+#       protocol: HTTP
+#     hosts:
+#     - "*"
+# ---
+# apiVersion: networking.istio.io/v1alpha3
+# kind: VirtualService
+# metadata:
+#   name: nginx-virtual-service
+#   namespace: istio-baseline-nginx
+# spec:
+#   hosts:
+#   - "*"
+#   gateways:
+#   - nginx-gateway
+#   http:
+#   - route:
+#     - destination:
+#         host: nginx-service
+#         port:
+#           number: 80
