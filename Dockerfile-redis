@@ -1,6 +1,6 @@
 From ubuntu:22.04
 ENV REDIS_VERSION 7.0.8
-
+WORKDIR /app
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     ca-certificates wget dpkg-dev gcc g++ libc6-dev \
@@ -16,6 +16,4 @@ RUN wget -O redis-${REDIS_VERSION}.tar.gz  https://github.com/redis/redis/archiv
     make -j "$(nproc)" all
 
 EXPOSE 6379
-EXPOSE 31796
-EXPOSE 31400
-CMD ["/redis-7.0.8/src/redis-server", "/redis-7.0.8/redis.conf"]
+CMD ["/app/redis-7.0.8/src/redis-server", "/app/redis-7.0.8/redis.conf"]
