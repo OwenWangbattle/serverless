@@ -1,2 +1,0 @@
-/home/wce/clang+llvm-16.0.4-x86_64-linux-gnu-ubuntu-22.04/bin/clang-16 -Wno-implicit-function-declaration --target=wasm32-wasi --sysroot=/home/wce/wasi-sdk-24.0-x86_64-linux/share/wasi-sysroot hello.c -o hello.wasm
-/home/wce/wabt/bin/wasm2wat hello.wasm -o hello.wat

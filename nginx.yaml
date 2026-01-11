@@ -1,0 +1,112 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service-1
+  namespace: istio-baseline-nginx
+spec:
+  selector:
+    app: nginx-1
+  ports:
+    - name: http-1
+      protocol: TCP
+      port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment-1
+  namespace: istio-baseline-nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-1
+  template:
+    metadata:
+      labels:
+        app: nginx-1
+    spec:
+      containers:
+      - name: nginx-1
+        image: nginx-test
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 80
+
+---
+apiVersion: networking.istio.io/v1beta1
+kind: Sidecar
+metadata:
+  name: nginx-sidecar-1
+  namespace: istio-baseline-nginx
+spec:
+  workloadSelector:
+    labels:
+      app: nginx-1
+  ingress:
+  - port:
+      number: 80
+      name: http-nginx-1
+      protocol: HTTP
+    defaultEndpoint: 127.0.0.1:80
+  egress:
+  - hosts:
+    - "./*"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service-2
+  namespace: istio-baseline-nginx
+spec:
+  selector:
+    app: nginx-2
+  ports:
+    - name: http-2
+      protocol: TCP
+      port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment-2
+  namespace: istio-baseline-nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-2
+  template:
+    metadata:
+      labels:
+        app: nginx-2
+    spec:
+      containers:
+      - name: nginx-2
+        image: nginx-test
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 80
+
+---
+apiVersion: networking.istio.io/v1beta1
+kind: Sidecar
+metadata:
+  name: nginx-sidecar-2
+  namespace: istio-baseline-nginx
+spec:
+  workloadSelector:
+    labels:
+      app: nginx-2
+  ingress:
+  - port:
+      number: 80
+      name: http-nginx-2
+      protocol: HTTP
+    defaultEndpoint: 127.0.0.1:80
+  egress:
+  - hosts:
+    - "./*"
